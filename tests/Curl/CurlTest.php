@@ -36,20 +36,20 @@ class CurlTest extends TestCase
     public function testSetOption(): void
     {
         $curl = new Curl();
-        $curl->setOption(CURLOPT_URL, 'http://example.com');
+        $curl->setOption(CURLOPT_URL, 'http://example.com/');
 
-        self::assertSame('http://example.com', $curl->getInfo(CURLINFO_EFFECTIVE_URL));
+        self::assertSame('http://example.com/', $curl->getInfo(CURLINFO_EFFECTIVE_URL));
     }
 
     public function testSetOptions(): void
     {
         $curlOpts = [
-            CURLOPT_URL => 'http://example.com',
+            CURLOPT_URL => 'http://example.com/',
         ];
         $curl = new Curl();
         $curl->setOptions($curlOpts);
 
-        self::assertSame('http://example.com', $curl->getInfo(CURLINFO_EFFECTIVE_URL));
+        self::assertSame('http://example.com/', $curl->getInfo(CURLINFO_EFFECTIVE_URL));
     }
 
     public function testGetVersion(): void
