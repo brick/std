@@ -60,6 +60,13 @@ class CsvFileIteratorTest extends TestCase
     public static function providerIterator(): array
     {
         return [
+            ["\xEF\xBB\xBFname,age\nDoe,25", true, [['name' => 'Doe', 'age' => '25']]],
+            ["\xEF\xBB", false, [["\xEF\xBB"]]],
+            ["\xEF\xBB\xBF\"last,first\",age\nDoe,25", true, [['last,first' => 'Doe', 'age' => '25']]],
+            ["\xEF\xBB\xBF\"a,b\",c", false, [['a,b', 'c']]],
+            ["a\n\xEF\xBB\xBFb", false, [['a'], ["\xEF\xBB\xBFb"]]],
+            ["\xEF\xBB\xBF", false, []],
+            ["\xEF\xBB\xBF", true, 'Expected header row, found EOF.'],
             ['', false, []],
             ['', true, 'Expected header row, found EOF.'],
             [' ', false, [[' ']]],

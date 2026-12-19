@@ -15,13 +15,18 @@ use function array_slice;
 use function count;
 use function fgetcsv;
 use function fopen;
+use function fread;
+use function fseek;
+use function ftell;
 use function is_resource;
 use function sprintf;
+use function stream_get_meta_data;
 
 /**
  * Iterator to read CSV files.
  *
  * Supports CSV files with & without header rows.
+ * Skips a leading UTF-8 BOM on seekable streams. Non-seekable streams are read as supplied.
  * Skips empty lines, apart from the header row which must be the first line in the file.
  */
 final class CsvFileIterator implements IteratorAggregate
@@ -127,6 +132,13 @@ final class CsvFileIterator implements IteratorAggregate
      */
     public function getIterator(): Generator
     {
+        // A BOM before an opening quote prevents fgetcsv() from recognizing the enclosure.
+        if (stream_get_meta_data($this->handle)['seekable'] && ftell($this->handle) === 0) {
+            if (fread($this->handle, 3) !== "\xEF\xBB\xBF" && fseek($this->handle, 0) !== 0) {
+                throw new RuntimeException('Cannot rewind CSV stream after checking for a UTF-8 BOM.');
+            }
+        }
+
         $columnNames = [];
         $columnCount = 0;
         $startLine = 1;
